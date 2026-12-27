@@ -1,0 +1,8 @@
+name: pixel-game-harness-base
+version: "0.1.0"
+surface: opencode
+target_model: NVIDIA-Nemotron-Labs-Dory2.0-4B-Q4_K_M
+recommended_loops: 4
+engines:
+  - canvas2d
+  - phaser3
