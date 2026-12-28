@@ -48,3 +48,27 @@ def test_opencode_export(tmp_path: Path):
     assert (out / ".opencode" / "agent" / "pixel_artist" / "AGENT.md").is_file()
     assert (out / ".opencode" / "plugins" / "pixel_guard.ts").is_file()
     assert (out / "scripts" / "check_game.py").is_file()
+
+
+def test_windows_posix_compat_patch(tmp_path: Path):
+    from game_harness.harness2_compat import apply_harness2_windows_patch, read_tree_posix, write_tree_posix
+
+    apply_harness2_windows_patch()
+    assert ht.read_tree is read_tree_posix
+    assert ht.write_tree is write_tree_posix
+
+    tree = ht.read_tree(OPENCODE_SURFACE, BASE)
+    assert all("\\" not in key for key in tree)
+    assert "scripts/check_game.py" in tree
+    assert "tool_descriptions/tool_guidance.md" in tree
+    assert "skills/canvas-pixel-game/SKILL.md" in tree
+    assert "sub_agents/pixel_artist/AGENT.md" in tree
+
+    ht.validate(OPENCODE_SURFACE, tree, allow_subagents=True)
+    # Round-trip write_tree preserves POSIX keys and skips README stubs on read
+    dest = tmp_path / "rt"
+    ht.write_tree(OPENCODE_SURFACE, tree, dest, stubs=True)
+    rt = ht.read_tree(OPENCODE_SURFACE, dest)
+    assert set(rt) == set(tree)
+    assert all("\\" not in key for key in rt)
+

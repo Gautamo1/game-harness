@@ -244,9 +244,14 @@ class GameAgent:
             return f"Edited {rel} (1 replacement)."
 
         if name == "run_command":
+            import re
+            import sys
+
             cmd = str(args.get("command", "")).strip()
             if not cmd:
                 return "ERROR: empty command"
+            if sys.platform == "win32":
+                cmd = re.sub(r"^python3(?=\s)", lambda _m: f'"{sys.executable}"', cmd)
             proc = subprocess.run(
                 cmd,
                 shell=True,

@@ -16,6 +16,9 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     from harness2.core import tree as ht
     from harness2.substrate.opencode import OPENCODE_SURFACE
 
+    from .harness2_compat import apply_harness2_windows_patch
+
+    apply_harness2_windows_patch()
     hdir = Path(args.harness).resolve()
     t = ht.read_tree(OPENCODE_SURFACE, hdir)
     census = ht.validate(OPENCODE_SURFACE, t, allow_subagents=True)
@@ -71,7 +74,10 @@ def _cmd_evolve(args: argparse.Namespace) -> int:
 
     from .adapter import PixelGameAdapter
     from .agent import GameAgent
+    from .harness2_compat import apply_harness2_windows_patch
     from .proposer import DoryProposer
+
+    apply_harness2_windows_patch()
 
     cfg = get_settings()
     runs_root = Path(args.runs_dir or cfg.runs_dir).resolve()

@@ -13,6 +13,7 @@ from harness2.substrate.opencode import OPENCODE_SURFACE, OpencodeSubstrate
 
 from .agent import GameAgent
 from .config import BASE_HARNESS_DIR, TASKS_DIR
+from .harness2_compat import apply_harness2_windows_patch
 
 
 def _load_verifier(script_path: Path):
@@ -37,6 +38,7 @@ class PixelGameAdapter:
         tasks_dir: Path = TASKS_DIR,
         browser_smoke: bool = True,
     ):
+        apply_harness2_windows_patch()
         self.substrate = OpencodeSubstrate()
         self._agent = agent
         self._base_dir = Path(base_harness_dir).resolve()
